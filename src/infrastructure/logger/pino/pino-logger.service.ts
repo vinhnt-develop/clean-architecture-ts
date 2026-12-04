@@ -1,4 +1,4 @@
-import type { LoggerPort } from "../../../application/ports/outbound/logger/logger.port.js";
+import type { LoggerPort } from "@/application/ports/outbound/logger/logger.port.js";
 import pino, { type Logger } from "pino";
 import pretty from "pino-pretty";
 

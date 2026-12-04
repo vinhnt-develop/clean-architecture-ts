@@ -47,7 +47,17 @@
     // https://www.typescriptlang.org/tsconfig/skipLibCheck.html
     // https://www.typescriptlang.org/tsconfig/noEmitOnError.html
     "skipLibCheck": true,
-    "noEmitOnError": true
+    "noEmitOnError": true,
+
+    // Alias theo tầng. Bước build chuyển alias thành import ESM tương đối.
+    // https://www.typescriptlang.org/tsconfig/paths.html
+    "paths": {
+      "@/application/*": ["./src/application/*"],
+      "@/domain/*": ["./src/domain/*"],
+      "@/infrastructure/*": ["./src/infrastructure/*"],
+      "@/presentation/*": ["./src/presentation/*"],
+      "@/shared-kernel/*": ["./src/shared-kernel/*"]
+    }
 
     // Nháp cho các đợt tiếp theo. Thêm dấu phẩy vào dòng trên khi bật.
     // "exactOptionalPropertyTypes": true, // https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html
@@ -61,9 +71,6 @@
     // Chỉ bật khi xuất kiểu cho package dùng chung.
     // "declaration": true, // https://www.typescriptlang.org/tsconfig/declaration.html
     // "declarationMap": true, // https://www.typescriptlang.org/tsconfig/declarationMap.html
-
-    // Alias cũ, chỉ cân nhắc lại khi runtime cũng có cơ chế phân giải tương ứng.
-    // "paths": { "@/*": ["./src/*"] } // https://www.typescriptlang.org/tsconfig/paths.html
   },
 
   // Phạm vi build ứng dụng. Tests có entry point riêng.

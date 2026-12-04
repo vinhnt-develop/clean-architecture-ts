@@ -1,24 +1,23 @@
-import type { RequestHandler } from "express";
-import type { GetUserByIdUseCase } from "../../../../../application/user/use-cases/get-user-by-id.usecase.js";
-import { ErrorCode } from "../../../../../shared-kernel/enums/exception.enum.js";
-import { BaseException } from "../../../../../shared-kernel/exceptions/base.exception.js";
-import { RestResponse } from "../../../responses/rest.response.js";
-import { getUserByIdParams, getUserByIdResult } from "../dtos/user.http.dto.js";
+import type { Response } from "express";
+import type { GetUserByIdUseCase } from "@/application/user/use-cases/get-user-by-id.usecase.js";
+import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
+import { BaseException } from "@/shared-kernel/exceptions/base.exception.js";
+import { RestResponse } from "@/presentation/express/responses/rest.response.js";
+import {
+  getUserByIdResult,
+  type GetUserByIdParams,
+} from "../dtos/user.http.dto.js";
 
 export type UserLookup = Pick<GetUserByIdUseCase, "execute">;
 
 export class UserController {
   constructor(private readonly lookup: UserLookup) {}
 
-  readonly getById: RequestHandler = async ({ params }, response) => {
-    const parsed = getUserByIdParams.safeParse(params);
-    if (!parsed.success) {
-      throw new BaseException({
-        code: ErrorCode.INVALID_FORMAT,
-        message: "User ID must be a UUID",
-      });
-    }
-    const user = await this.lookup.execute(parsed.data.id);
+  readonly getById = async (
+    { id }: GetUserByIdParams,
+    response: Response,
+  ): Promise<void> => {
+    const user = await this.lookup.execute(id);
     if (!user) {
       throw new BaseException({
         code: ErrorCode.USER_NOT_FOUND,

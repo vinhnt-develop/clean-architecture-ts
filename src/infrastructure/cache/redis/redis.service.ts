@@ -1,4 +1,4 @@
-import type { CachePort } from "../../../application/ports/outbound/cache/index.js";
+import type { CachePort } from "@/application/ports/outbound/cache/index.js";
 import type { Redis } from "ioredis";
 
 export class RedisCacheService implements CachePort {

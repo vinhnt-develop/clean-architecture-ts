@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler } from "express";
-import type { LoggerPort } from "../../../../application/ports/outbound/logger/index.js";
-import { ErrorCode } from "../../../../shared-kernel/enums/exception.enum.js";
-import { BaseException } from "../../../../shared-kernel/exceptions/base.exception.js";
+import type { LoggerPort } from "@/application/ports/outbound/logger/index.js";
+import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
+import { BaseException } from "@/shared-kernel/exceptions/base.exception.js";
 import { RestResponse } from "../../responses/rest.response.js";
 import { HTTP_ERROR_STATUS } from "../../error-status.js";
 

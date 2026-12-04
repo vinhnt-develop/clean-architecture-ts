@@ -1,7 +1,7 @@
 import { USER_FIELD_LIMITS } from "../constants/user-fields.constant.js";
-import { ErrorCode } from "../../../shared-kernel/enums/exception.enum.js";
-import { BaseException } from "../../../shared-kernel/exceptions/base.exception.js";
-import { BaseEntity } from "../../../shared-kernel/core/entity.core.js";
+import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
+import { BaseException } from "@/shared-kernel/exceptions/base.exception.js";
+import { BaseEntity } from "@/shared-kernel/core/entity.core.js";
 import { Email, PhoneNumber } from "../value-objects/index.js";
 
 export class User extends BaseEntity {
@@ -60,7 +60,7 @@ export class User extends BaseEntity {
       email,
       phone,
       password,
-      fullName,
+      User.validateFullName(fullName),
       audit.createdAt,
       audit.createdBy,
     );

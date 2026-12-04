@@ -10,3 +10,14 @@ export const errorResponseSchema = z.object({
   errorCode: z.string().optional(),
   details: z.record(z.string(), z.unknown()).optional(),
 });
+
+export const apiErrorResponses = {
+  429: {
+    description: "API rate limit exceeded (when enabled)",
+    content: { "application/json": { schema: errorResponseSchema } },
+  },
+  500: {
+    description: "Unexpected server error",
+    content: { "application/json": { schema: errorResponseSchema } },
+  },
+};

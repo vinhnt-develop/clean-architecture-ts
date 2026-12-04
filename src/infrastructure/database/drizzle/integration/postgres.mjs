@@ -44,7 +44,7 @@ async function verifyRepositories() {
         const { app } = new ExpressApplication({
           platform: new HttpPlatform(
             { corsOrigins: [], compressionEnabled: false },
-            { error: assert.fail, info() {} },
+            { error() {}, info() {} },
           ),
           routes: new RouteRegistry([
             {
@@ -63,14 +63,16 @@ async function verifyRepositories() {
           createdAt,
           creator,
         );
-        await users.save(user);
+        await assert.rejects(users.update(user), { code: "USER_NOT_FOUND" });
+        assert.equal(await users.findById(id), null);
+        await users.insert(user);
         assert.deepEqual(
           (await users.findByEmail(email.getValue())).getAuditInfo(),
           user.getAuditInfo(),
         );
 
         user.updateProfile("Updated User", editor);
-        await users.save(user);
+        await users.update(user);
         const stored = await users.findById(id);
         assert.equal(stored.fullName, "Updated User");
         assert.deepEqual(stored.getAuditInfo(), user.getAuditInfo());
@@ -85,10 +87,31 @@ async function verifyRepositories() {
               "test-hash",
               "Duplicate",
             );
-            await new UserRepositoryDrizzle(nested).save(duplicate);
+            await new UserRepositoryDrizzle(nested).insert(duplicate);
           }),
           { code: "BUSINESS_RULE_VIOLATION" },
         );
+        await assert.rejects(
+          tx.transaction(async (nested) => {
+            const duplicateId = User.create(
+              id,
+              new Email(`other-${id}@example.com`),
+              differentPhone,
+              "test-hash",
+              "Duplicate ID",
+            );
+            await new UserRepositoryDrizzle(nested).insert(duplicateId);
+          }),
+          { code: "BUSINESS_RULE_VIOLATION" },
+        );
+        const malformedUserId = randomUUID();
+        await tx.insert(userTable).values({
+          id: malformedUserId,
+          email: `legacy-${malformedUserId}@example.com`,
+          phone: differentPhone.getValue(),
+          password: "test-hash",
+          fullName: " ",
+        });
 
         server.listen(0, "127.0.0.1");
         await once(server, "listening");
@@ -100,9 +123,14 @@ async function verifyRepositories() {
             id,
             fullName: "Updated User",
           });
+          const malformed = await fetch(url.replace(id, malformedUserId), {
+            headers: { connection: "close" },
+          });
+          assert.equal(malformed.status, 500);
+          assert.equal((await malformed.json()).errorCode, "INTERNAL_ERROR");
 
           user.markAsDeleted(editor);
-          await users.save(user);
+          await users.update(user);
           assert.equal(await users.findById(id), null);
           const missing = await fetch(url, {
             headers: { connection: "close" },

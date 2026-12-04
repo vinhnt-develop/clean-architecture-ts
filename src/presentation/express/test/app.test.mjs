@@ -374,6 +374,8 @@ test("OpenAPI and CORS are enabled from explicit app config", async () => {
   );
   assert.ok(operation.responses[400].content["application/json"].schema);
   assert.ok(operation.responses[404].content["application/json"].schema);
+  assert.ok(operation.responses[429].content["application/json"].schema);
+  assert.ok(operation.responses[500].content["application/json"].schema);
   await http.get("/api-doc/").expect(200);
 });
 

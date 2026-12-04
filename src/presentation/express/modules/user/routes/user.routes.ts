@@ -1,5 +1,5 @@
 import { Router } from "express";
-import type { RouteRegistrar } from "../../../routes/route-registrar.js";
+import type { RouteRegistrar } from "@/presentation/express/routes/route-registrar.js";
 import type { UserController } from "../controllers/user.controller.js";
 import { getUserByIdOperation } from "../docs/get-user-by-id.operation.js";
 
@@ -8,9 +8,10 @@ export function createUserRouter(
   registrar: RouteRegistrar,
 ): Router {
   const router = Router();
-  registrar.registerOperation(router, {
-    operation: getUserByIdOperation,
-    handler: controller.getById,
-  });
+  registrar.registerParameterizedOperation(
+    router,
+    getUserByIdOperation,
+    controller.getById,
+  );
   return router;
 }

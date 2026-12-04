@@ -1,4 +1,4 @@
-import { ErrorCode } from "../../shared-kernel/enums/exception.enum.js";
+import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
 
 export const HTTP_ERROR_STATUS: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.VALIDATION_ERROR]: 400,

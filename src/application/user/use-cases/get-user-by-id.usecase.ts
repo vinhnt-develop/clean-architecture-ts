@@ -1,4 +1,4 @@
-import type { IUserRepository } from "../../../domain/user/repositories/user.repository.js";
+import type { IUserRepository } from "@/domain/user/repositories/user.repository.js";
 import type { UserOutput } from "../dtos/user.output.js";
 
 export class GetUserByIdUseCase {

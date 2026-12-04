@@ -1,5 +1,8 @@
 import type { RouteConfig } from "@asteasolutions/zod-to-openapi";
-import { errorResponseSchema } from "../../../responses/rest-response.schema.js";
+import {
+  apiErrorResponses,
+  errorResponseSchema,
+} from "@/presentation/express/responses/rest-response.schema.js";
 import { getUserByIdParams, getUserByIdResult } from "../dtos/user.http.dto.js";
 
 export const getUserByIdOperation = {
@@ -9,6 +12,7 @@ export const getUserByIdOperation = {
   tags: ["Users"],
   request: { params: getUserByIdParams },
   responses: {
+    ...apiErrorResponses,
     200: {
       description: "User ID and display name",
       content: { "application/json": { schema: getUserByIdResult } },

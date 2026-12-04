@@ -2,7 +2,7 @@ import compression from "compression";
 import cors from "cors";
 import type { Express } from "express";
 import helmet from "helmet";
-import type { LoggerPort } from "../../application/ports/outbound/logger/index.js";
+import type { LoggerPort } from "@/application/ports/outbound/logger/index.js";
 import { ErrorMiddleware } from "./middleware/errors/error.middleware.js";
 import { notFound } from "./middleware/errors/not-found.middleware.js";
 import { RequestContextMiddleware } from "./middleware/request/request-context.middleware.js";

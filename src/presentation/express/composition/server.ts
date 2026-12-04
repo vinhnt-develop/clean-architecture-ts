@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import type { Server } from "node:http";
-import type { LoggerPort } from "../../../application/ports/outbound/logger/logger.port.js";
+import type { LoggerPort } from "@/application/ports/outbound/logger/logger.port.js";
 import type { RuntimeResources } from "./runtime-resources.js";
 
 export class ServerReadiness {

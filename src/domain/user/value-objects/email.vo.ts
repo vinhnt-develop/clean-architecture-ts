@@ -1,6 +1,6 @@
 import { USER_FIELD_LIMITS } from "../constants/user-fields.constant.js";
-import { BaseException } from "../../../shared-kernel/exceptions/base.exception.js";
-import { ErrorCode } from "../../../shared-kernel/enums/exception.enum.js";
+import { BaseException } from "@/shared-kernel/exceptions/base.exception.js";
+import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
 
 export class Email {
   constructor(private readonly value: string) {

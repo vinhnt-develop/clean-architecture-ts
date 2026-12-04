@@ -28,6 +28,7 @@ const dependencies = {
     "external",
   ],
 };
+const layers = Object.keys(dependencies).filter((layer) => layer !== "composition");
 
 function layerOf(file) {
   const [layer, adapter, directory] = path
@@ -71,6 +72,15 @@ function violations(file, source) {
   });
   return importTargets(syntax.program).filter((specifier) => {
     if (typeof specifier !== "string" || specifier.startsWith("#")) return true;
+    if (specifier.startsWith("@/")) {
+      const [layer, ...segments] = specifier.slice(2).split("/");
+      if (
+        !layers.includes(layer) ||
+        segments.length === 0 ||
+        segments.some((segment) => !segment || segment === "." || segment === ".." || segment.includes("\\"))
+      ) return true;
+      return !allowed.includes(layerOf(path.join(sourceRoot, layer, ...segments)));
+    }
     const target = specifier.startsWith(".")
       ? layerOf(path.resolve(path.dirname(file), specifier))
       : "external";
@@ -80,9 +90,7 @@ function violations(file, source) {
 
 test("TypeScript imports and exports follow layer boundaries", () => {
   const errors = [];
-  for (const layer of Object.keys(dependencies).filter(
-    (layer) => layer !== "composition",
-  )) {
+  for (const layer of layers) {
     const dir = path.join(sourceRoot, layer);
     for (const entry of readdirSync(dir, {
       recursive: true,
@@ -112,18 +120,19 @@ test("only the Express composition boundary can wire infrastructure into HTTP", 
   assert.deepEqual(
     violations(
       path.join(express, "controller.ts"),
-      'import "./composition/container.js"; import "../../infrastructure/database.js";',
+      'import "@/presentation/express/composition/container.js"; import "../../infrastructure/database.js";',
     ),
-    ["./composition/container.js", "../../infrastructure/database.js"],
+    ["@/presentation/express/composition/container.js", "../../infrastructure/database.js"],
   );
 });
 
 test("architecture check catches type imports, re-exports and dynamic imports across layers", () => {
   const file = path.join(sourceRoot, "application", "fixture.ts");
   const invalid = [
-    "../infrastructure/storage.js",
+    "@/infrastructure/storage.js",
     "../presentation/express/app.js",
     "express",
+    "@/other/tool.js",
   ];
   assert.deepEqual(
     violations(
@@ -132,7 +141,8 @@ test("architecture check catches type imports, re-exports and dynamic imports ac
     import type { Storage } from "${invalid[0]}";
     export * from "${invalid[1]}";
     const adapter = import("${invalid[2]}");
-    import type { User } from "../domain/user/entities/user.js";
+    import "${invalid[3]}";
+    import type { User } from "@/domain/user/entities/user.js";
   `,
     ),
     invalid,

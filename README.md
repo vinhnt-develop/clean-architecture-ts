@@ -99,7 +99,7 @@ Khi sửa schema, chạy `npm run db:generate -- --name=<ten>` để sinh SQL v�
 
 Để kiểm thử repository và API với PostgreSQL, đặt `TEST_DATABASE_URL` trỏ tới PostgreSQL test có schema rồi chạy `npm run test:db`. Các thao tác kiểm thử được rollback.
 
-Migration `0001_remove_legacy_tables` bỏ bảng `refresh_tokens` sau baseline. Cột `users.password` vẫn có trong schema để khôi phục entity và không được trả qua HTTP.
+**Migration `0001_remove_legacy_tables` xóa bảng `public.refresh_tokens` cùng toàn bộ dữ liệu trong bảng.** Chỉ áp dụng khi đã xác nhận hệ thống đích không còn dùng Auth cũ và dữ liệu đó được phép xóa. Với DB đang hoạt động, sao lưu, thử trên bản sao và thống nhất kế hoạch chuyển đổi trước. Cột `users.password` vẫn có trong schema để khôi phục entity và không được trả qua HTTP.
 
 ### 6. Chạy dự án
 
@@ -119,7 +119,9 @@ npm run dev
 npm run debug
 ```
 
-Cấu hình TypeScript 7.0.2 đặt tại `tsconfig.json`, có chú thích và liên kết chính thức theo từng tùy chọn. Build dùng `tsc` để sinh JavaScript ESM. Node.js và Bun chạy cùng tệp `dist/main.js` với driver PostgreSQL `pg`.
+Cấu hình TypeScript 7.0.2 đặt tại `tsconfig.json`, có chú thích và liên kết chính thức theo từng tùy chọn. Các import giữa tầng dùng `@/application`, `@/domain`, `@/infrastructure`, `@/presentation` hoặc `@/shared-kernel`, kèm đường dẫn tệp có đuôi `.js`. Các file gần nhau dùng đường dẫn tương đối.
+
+`npm run build` dùng `tsc` để sinh JavaScript ESM rồi dùng `tsc-alias` để chuyển alias thành đường dẫn tương đối trong `dist`. Node.js và Bun chạy cùng tệp `dist/main.js` với driver PostgreSQL `pg`. Để chạy test với Bun, dùng `npm run build` rồi `bun test`.
 
 [TypeScript TSConfig Reference](https://www.typescriptlang.org/tsconfig/) · [Bun Node.js compatibility](https://bun.sh/docs/runtime/nodejs-compat)
 
