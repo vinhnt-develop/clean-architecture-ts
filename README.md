@@ -1,194 +1,95 @@
-# 🏗️ Clean Architecture & DDD Project
+# Clean Architecture & DDD in TypeScript
 
-## 📋 Mô tả dự án
+A runnable backend reference for Clean Architecture and Domain-Driven Design (DDD) with Express 5, PostgreSQL, Drizzle ORM, and OpenAPI. The same JavaScript build runs on Node.js and Bun.
 
-Dự án implement **Clean Architecture** kết hợp với **Domain-Driven Design (DDD)** patterns, sử dụng **Express 5** framework và **TypeScript**. Kiến trúc được thiết kế để dễ bảo trì, mở rộng và phù hợp cho các dự án enterprise.
+Dự án minh họa pipeline HTTP, quy tắc phụ thuộc giữa các tầng và cách ghép hạ tầng cho một backend TypeScript có thể chạy và kiểm thử.
 
-## 🛠️ Công nghệ sử dụng
+[Chạy thử](#quick-start) · [Kiến trúc](#architecture) · [Tài liệu](docs/README.md) · [API](#api-reference) · [Kiểm thử](#development-and-testing) · [Migration](#database-migrations)
 
-- **Framework**: Express 5
-- **Language**: TypeScript
-- **Database**: PostgreSQL
-- **ORM**: Drizzle ORM với node-postgres
-- **Validation**: Zod cho HTTP DTO, Joi cho biến môi trường
-- **Testing**: Node.js test runner
-- **Documentation**: Swagger
+## Quick start
 
-## 📁 Cấu trúc thư mục
+Cần Node.js 26, từ 26.14.0, npm và PostgreSQL. Cài thêm Bun nếu muốn chạy ứng dụng hoặc bộ test bằng Bun.
 
-```
-src/
-├── domain/                    # 🧠 Domain Layer
-│   └── user/                  # User sample module
-│       ├── entities/          # User entity
-│       ├── repositories/      # User repository interface
-│       └── value-objects/     # Email, PhoneNumber VOs
-├── application/               # 🎯 Application Layer
-│   ├── user/                 # Use cases và DTOs
-│   └── ports/outbound/       # Cache và logger
-├── infrastructure/           # 🏗️ Infrastructure Layer
-│   ├── cache/                # Redis implementation
-│   ├── config/               # Joi config validation
-│   ├── database/drizzle/     # Schema, repositories và migrations
-│   ├── logger/               # Pino logger
-├── presentation/             # 🌐 Presentation Layer
-│   └── express/              # HTTP adapter
-│       ├── app.ts            # Nhận platform và route registry qua DI
-│       ├── platform.ts       # Cấu hình HTTP, middleware và fallback
-│       ├── composition/      # Container, lifecycle và danh sách mount
-│       ├── routes/           # Ghép các module vào /api
-│       ├── modules/user/     # UserModule, routes, controller, docs và HTTP DTO
-│       ├── middleware/       # Context, validation, 404 và error handler
-│       ├── docs/             # Tổng hợp OpenAPI và Swagger UI
-│       └── test/             # Kiểm thử HTTP
-├── shared-kernel/            # BaseEntity, ErrorCode và BaseException
-└── main.ts                   # Entry point và vòng đời tiến trình
-```
-
-## 🚀 Cài đặt và chạy dự án
-
-### 1. Yêu cầu hệ thống
-
-- Node.js 26 LTS, từ 26.14.0
-- Bun 1.4.5 nếu dùng Bun làm runtime
-- npm >= 8.0.0
-- PostgreSQL >= 13.0
-
-### 2. Clone repository
-
-```bash
-git clone <repository-url>
+```sh
+git clone https://github.com/vinhnt-develop/clean-architecture-ts.git
 cd clean-architecture-ts
-```
-
-### 3. Cài đặt dependencies
-
-```bash
 npm ci
 ```
 
-### 4. Cấu hình môi trường
+Tạo `.env` từ [mẫu cấu hình](.env.example). Dùng `cp .env.example .env` trên Bash hoặc `Copy-Item .env.example .env` trên PowerShell. Điền các biến `DB_*` để trỏ tới một database PostgreSQL rỗng dành cho ví dụ. Đặt `APP_API_DOCUMENT=true` nếu muốn dùng Swagger UI.
 
-```bash
-cp .env.example .env
-```
-
-Cập nhật các biến môi trường trong file `.env`:
-
-```env
-# Database
-DB_HOST=localhost
-DB_PORT=5432
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-DB_DATABASE=clean_architecture_db
-
-# Application
-APP_PORT=3000
-APP_HOST=localhost
-APP_API_DOCUMENT=false
-APP_CORS_ORIGINS=
-NODE_ENV=development
-```
-
-### 5. Setup database
-
-Với **database rỗng hoặc đã được quản lý bằng lịch sử Drizzle của repo**, chạy `npm run db:check` rồi `npm run db:migrate`. Baseline đã có sẵn trong repo. Lệnh đọc cấu hình `DB_*` từ môi trường hoặc `.env`. Với database cũ đã có bảng và chưa có lịch sử Drizzle tương ứng, đối chiếu schema và ghi nhận baseline trên bản sao trước khi chạy migration.
-
-Khi sửa schema, chạy `npm run db:generate -- --name=<ten>` để sinh SQL và `npm run db:check` để kiểm tra lịch sử migration. Đọc SQL trước khi áp dụng. Khi deploy kèm bản build, giữ thư mục `drizzle/` cạnh `dist/` để chạy migration.
-
-Để kiểm thử repository và API với PostgreSQL, đặt `TEST_DATABASE_URL` trỏ tới PostgreSQL test có schema rồi chạy `npm run test:db`. Các thao tác kiểm thử được rollback.
-
-**Migration `0001_remove_legacy_tables` xóa bảng `public.refresh_tokens` cùng toàn bộ dữ liệu trong bảng.** Chỉ áp dụng khi đã xác nhận hệ thống đích không còn dùng Auth cũ và dữ liệu đó được phép xóa. Với DB đang hoạt động, sao lưu, thử trên bản sao và thống nhất kế hoạch chuyển đổi trước. Cột `users.password` vẫn có trong schema để khôi phục entity và không được trả qua HTTP.
-
-### 6. Chạy dự án
-
-```bash
-# Biên dịch TypeScript thành JavaScript ESM
-npm run build
-
-# Chạy cùng bản build bằng Node.js hoặc Bun
+```sh
+npm run db:check
+npm run db:migrate
 npm start
-npm run start:bun
-
-# Development. Chạy hai lệnh ở hai terminal riêng.
-npm run build:watch
-npm run dev
-
-# Debug với Node.js. Chạy cùng build:watch.
-npm run debug
 ```
 
-Cấu hình TypeScript 7.0.2 đặt tại `tsconfig.json`, có chú thích và liên kết chính thức theo từng tùy chọn. Các import giữa tầng dùng `@/application`, `@/domain`, `@/infrastructure`, `@/presentation` hoặc `@/shared-kernel`, kèm đường dẫn tệp có đuôi `.js`. Các file gần nhau dùng đường dẫn tương đối.
+`db:migrate` tự build trước khi áp dụng migration. Trên database đã có dữ liệu, đọc phần [Database migrations](#database-migrations) trước khi chạy.
 
-`npm run build` dùng `tsc` để sinh JavaScript ESM rồi dùng `tsc-alias` để chuyển alias thành đường dẫn tương đối trong `dist`. Node.js và Bun chạy cùng tệp `dist/main.js` với driver PostgreSQL `pg`. Để chạy test với Bun, dùng `npm run build` rồi `bun test`.
+Mở [health check](http://localhost:3000/health/live) để xác nhận tiến trình đang phục vụ HTTP, rồi mở [readiness check](http://localhost:3000/health/ready) để xem trạng thái kết nối hạ tầng. Nếu đã bật tài liệu API, mở [Swagger UI](http://localhost:3000/api-doc/). Để thử đọc User thành công, gọi endpoint với UUID của một bản ghi chưa bị xóa mềm trong database mẫu.
 
-[TypeScript TSConfig Reference](https://www.typescriptlang.org/tsconfig/) · [Bun Node.js compatibility](https://bun.sh/docs/runtime/nodejs-compat)
+## Architecture
 
-### 7. Chạy tests
+![Sơ đồ Clean Architecture và hướng phụ thuộc giữa các tầng](docs/assets/layer-dependencies.png)
 
-```bash
-# Build và chạy kiểm thử HTTP trên Node.js
-npm run test
+**Pipeline thực thi** đi từ Express middleware qua router, validation, controller và use case đến adapter hạ tầng. **Phụ thuộc mã nguồn** hướng về tầng sở hữu nghiệp vụ. Composition root ghép các implementation và quản lý điểm khởi động của ứng dụng.
 
-# Kiểm thử cùng bản build trên Bun
-bun test src/presentation/express/test/app.test.mjs
+[Xem pipeline và vòng đời server](docs/pipeline.md) · [Xem quy tắc phụ thuộc](docs/architecture.md)
 
-# Chạy cùng build:watch để rebuild khi sửa TypeScript
-npm run test:watch
-```
+## Documentation
 
-## 📚 API Documentation
+Đọc [mục lục tài liệu](docs/README.md) hoặc mở trực tiếp từng chương.
 
-Đặt `APP_API_DOCUMENT=true` để bật Swagger UI ở `/api-doc/` và OpenAPI JSON ở `/api-doc/openapi.json`. Đặt `APP_CORS_ORIGINS` thành danh sách origin phân cách bằng dấu phẩy nếu frontend chạy khác origin.
+- [DDD, domain model và use case](docs/domain.md)
+- [Persistence với Drizzle và PostgreSQL](docs/persistence.md)
+- [Security và vận hành](docs/security.md)
+- [Kiểm thử và mở rộng](docs/testing.md)
+- [Danh mục cấu trúc Architecture V2](docs/structure.md)
 
-```
-http://localhost:3000/api-doc
-```
+## API reference
 
-## 🎯 Các tính năng chính
+| Endpoint | Mục đích |
+| --- | --- |
+| `GET /health/live` | Kiểm tra tiến trình HTTP. |
+| `GET /health/ready` | Kiểm tra kết nối tới hạ tầng đang dùng. |
+| `GET /api/v1/public` | Gọi thử một endpoint không cần bản ghi trong database. |
+| `GET /api/v1/users/:id` | Đọc User theo UUID, trả `id` và `fullName`. UUID sai trả `400`, User không tồn tại hoặc đã xóa mềm trả `404`. |
+| `GET /api-doc/` | Swagger UI khi bật `APP_API_DOCUMENT=true`. |
+| `GET /api-doc/openapi.json` | OpenAPI JSON khi bật tài liệu API. |
 
-### ✅ User Management
+## Development and testing
 
-- `GET /api/v1/users/:id` trả ID và tên hiển thị của User mẫu
-- Email validation
-- Phone number validation
+Để phát triển với watch mode, chạy `npm run build:watch` ở một terminal và `npm run dev` ở terminal khác. Có thể dùng `npm run debug` để bật Node.js inspector.
 
-### ✅ Clean Architecture
+| Lệnh | Mục đích |
+| --- | --- |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript. |
+| `npm run lint` | Chạy Biome. |
+| `npm test` | Build rồi chạy bộ test bằng Node.js. |
+| `npm run build` rồi `bun test` | Kiểm tra cùng bản build bằng Bun. |
+| `npm run start:bun` | Chạy bản build hiện tại bằng Bun. |
+| `npm run test:db` | Kiểm tra repository và User API với PostgreSQL. Đặt `TEST_DATABASE_URL` trỏ tới database kiểm thử đã áp dụng migration. Dữ liệu do test tạo được rollback. |
 
-- Domain-driven design
-- Dependency inversion
-- Interface segregation
-- Single responsibility
+## Database migrations
 
-## 📦 Scripts có sẵn
+- Với database rỗng hoặc đã theo lịch sử Drizzle của repo, chạy `npm run db:check` rồi `npm run db:migrate`. Migration đọc `DB_*` từ môi trường hoặc `.env`.
+- Khi thay đổi schema, chạy `npm run db:generate -- --name=<ten>`. Đọc SQL đã sinh rồi chạy `npm run db:check` trước khi áp dụng migration.
+- Với database cũ chưa có lịch sử Drizzle tương ứng, đối chiếu schema và ghi nhận baseline trên bản sao trước khi chạy migration. Khi deploy cần chạy migration từ bản build, giữ thư mục [drizzle](drizzle/) cạnh `dist`.
 
-```bash
-# Development
-npm run dev           # Chạy development server với watch mode
-npm run debug         # Chạy với debug mode
+> [!WARNING]
+> Migration [0001_remove_legacy_tables](drizzle/0001_remove_legacy_tables.sql) xóa bảng `public.refresh_tokens` cùng toàn bộ dữ liệu trong bảng. Với database đang hoạt động, chỉ áp dụng sau khi xác nhận Auth cũ đã ngừng sử dụng, có bản sao lưu và đã thử migration trên bản sao.
 
-# Production
-npm run build         # Build production
-npm start          # Chạy production server
+## Deployment scope
 
-# Testing
-npm run test               # Chạy unit tests
-npm run test:watch         # Chạy tests trong watch mode
+Đây là backend mẫu với module User chỉ đọc qua HTTP. Endpoint User là public. Trước khi triển khai dữ liệu thật, xác định chính sách truy cập, TLS và quyền tối thiểu cho tài khoản PostgreSQL. Cấu hình CORS chỉ định origin cho trình duyệt. Rate limit hỗ trợ bộ nhớ hoặc Redis. Readiness hiện kiểm tra khả năng kết nối, nên bước deploy vẫn cần xác nhận migration đã được áp dụng. Xem [cấu hình môi trường](.env.example) và [schema Joi](src/infrastructure/config/joi/env.config.ts).
 
-# Code Quality
-npm run lint               # Kiểm tra lint với Biome
-npm run format             # Format code với Prettier
-```
+## Contributing
 
-## 🤝 Contributing
+Mở issue để trao đổi về ví dụ, tài liệu hoặc thiết kế. Với pull request thay đổi hành vi hoặc cấu trúc, mô tả luồng bị ảnh hưởng và kết quả chạy test. Kiểm tra kiểu, lint và chạy test trước khi gửi.
 
-1. Fork repository
-2. Tạo feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push branch: `git push origin feature/amazing-feature`
-5. Tạo Pull Request
+## References
 
----
-
-**Happy Coding! 🚀**
+- [Clean Architecture and the Dependency Rule](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
+- [Domain-Driven Hexagon](https://github.com/Sairyss/domain-driven-hexagon)
+- [Express documentation](https://expressjs.com/)
+- [Drizzle migrations](https://orm.drizzle.team/docs/migrations)
