@@ -37,10 +37,15 @@ lerna-debug.log*
 
 # dotenv environment variable files
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
+!.env.example
+
+# Database backups and local keys
+*.dump
+*.pgdump
+*.sql.gz
+*.pem
+*.key
 
 # temp directory
 .temp
@@ -54,3 +59,8 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+# Local agent instructions
+/AGENTS.md
+/.agents/
+/doc/
+/ARCHITECTURE.md

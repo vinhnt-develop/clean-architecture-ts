@@ -2,78 +2,55 @@
 
 ## 📋 Mô tả dự án
 
-Dự án implement **Clean Architecture** kết hợp với **Domain-Driven Design (DDD)** patterns, sử dụng **NestJS** framework và **TypeScript**. Kiến trúc được thiết kế để dễ bảo trì, mở rộng và phù hợp cho các dự án enterprise.
+Dự án implement **Clean Architecture** kết hợp với **Domain-Driven Design (DDD)** patterns, sử dụng **Express 5** framework và **TypeScript**. Kiến trúc được thiết kế để dễ bảo trì, mở rộng và phù hợp cho các dự án enterprise.
 
 ## 🛠️ Công nghệ sử dụng
 
-- **Framework**: NestJS
+- **Framework**: Express 5
 - **Language**: TypeScript
 - **Database**: PostgreSQL
-- **ORM**: TypeORM
-- **Authentication**: JWT
-- **Validation**: class-validator, class-transformer
-- **Testing**: Jest
+- **ORM**: Drizzle ORM với node-postgres
+- **Validation**: Zod cho HTTP DTO, Joi cho biến môi trường
+- **Testing**: Node.js test runner
 - **Documentation**: Swagger
 
 ## 📁 Cấu trúc thư mục
 
-> 📖 **Chi tiết kiến trúc**: Xem [ARCHITECTURE.md](./ARCHITECTURE.md) để hiểu rõ hơn về Clean Architecture & DDD patterns
-
 ```
 src/
 ├── domain/                    # 🧠 Domain Layer
-│   ├── auth/                  # Auth Bounded Context
-│   │   ├── entities/          # RefreshToken entity
-│   │   ├── repositories/      # Repository interfaces
-│   │   └── value-objects/     # Auth value objects
-│   └── user/                  # User Bounded Context
+│   └── user/                  # User sample module
 │       ├── entities/          # User entity
 │       ├── repositories/      # User repository interface
 │       └── value-objects/     # Email, PhoneNumber VOs
 ├── application/               # 🎯 Application Layer
-│   ├── auth/                 # Auth use cases
-│   │   ├── dtos/             # Request/Response DTOs
-│   │   ├── services/         # Auth services
-│   │   └── use-case/         # Login, Register use cases
-│   ├── user/                 # User use cases
-│   │   └── use-cases/        # Get user use cases
-│   └── ports/                # Interface contracts
-│       ├── cache/            # Cache interface
-│       ├── config/           # Config interface
-│       ├── logger/           # Logger interface
-│       ├── security/         # Hash, Token, UUID interfaces
-│       └── transaction/     # Transaction interfaces
+│   ├── user/                 # Use cases và DTOs
+│   └── ports/outbound/       # Cache và logger
 ├── infrastructure/           # 🏗️ Infrastructure Layer
 │   ├── cache/                # Redis implementation
 │   ├── config/               # Joi config validation
-│   ├── database/             # TypeORM implementation
-│   │   ├── entities/          # TypeORM entities
-│   │   ├── mappers/          # Domain ↔ TypeORM mapping
-│   │   └── repositories/     # Repository implementations
+│   ├── database/drizzle/     # Schema, repositories và migrations
 │   ├── logger/               # Pino logger
-│   └── security/            # Bcrypt, JWT, Crypto services
 ├── presentation/             # 🌐 Presentation Layer
-│   └── nestjs/              # NestJS application
-│       └── src/
-│           ├── auth/         # Auth controllers & modules
-│           ├── common/       # Shared components
-│           ├── core/         # Core modules
-│           └── modules/      # Feature modules
-└── shared-kernel/           # 🔗 Shared Kernel
-    ├── constants/            # Error codes, regex, validation
-    ├── core/                # Base entity, value object
-    ├── enums/               # Exception, status enums
-    ├── exceptions/          # Base exceptions
-    ├── responses/           # Response formats
-    ├── utils/               # Utility functions
-    └── validations/         # Validation messages
+│   └── express/              # HTTP adapter
+│       ├── app.ts            # Nhận platform và route registry qua DI
+│       ├── platform.ts       # Cấu hình HTTP, middleware và fallback
+│       ├── composition/      # Container, lifecycle và danh sách mount
+│       ├── routes/           # Ghép các module vào /api
+│       ├── modules/user/     # UserModule, routes, controller, docs và HTTP DTO
+│       ├── middleware/       # Context, validation, 404 và error handler
+│       ├── docs/             # Tổng hợp OpenAPI và Swagger UI
+│       └── test/             # Kiểm thử HTTP
+├── shared-kernel/            # BaseEntity, ErrorCode và BaseException
+└── main.ts                   # Entry point và vòng đời tiến trình
 ```
 
 ## 🚀 Cài đặt và chạy dự án
 
 ### 1. Yêu cầu hệ thống
 
-- Node.js >= 18.0.0
+- Node.js 26 LTS, từ 26.14.0
+- Bun 1.4.5 nếu dùng Bun làm runtime
 - npm >= 8.0.0
 - PostgreSQL >= 13.0
 
@@ -87,7 +64,7 @@ cd clean-architecture-ts
 ### 3. Cài đặt dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 4. Cấu hình môi trường
@@ -106,51 +83,62 @@ DB_USERNAME=your_username
 DB_PASSWORD=your_password
 DB_DATABASE=clean_architecture_db
 
-# JWT
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRES_IN=1d
-
 # Application
-PORT=3000
+APP_PORT=3000
+APP_HOST=localhost
+APP_API_DOCUMENT=false
+APP_CORS_ORIGINS=
 NODE_ENV=development
 ```
 
 ### 5. Setup database
 
-```bash
-# Tạo database
-createdb clean_architecture_db
+Với **database rỗng hoặc đã được quản lý bằng lịch sử Drizzle của repo**, chạy `npm run db:check` rồi `npm run db:migrate`. Baseline đã có sẵn trong repo. Lệnh đọc cấu hình `DB_*` từ môi trường hoặc `.env`. Với database cũ đã có bảng và chưa có lịch sử Drizzle tương ứng, đối chiếu schema và ghi nhận baseline trên bản sao trước khi chạy migration.
 
-# Chạy migrations (nếu có)
-npm run migration:run
-```
+Khi sửa schema, chạy `npm run db:generate -- --name=<ten>` để sinh SQL và `npm run db:check` để kiểm tra lịch sử migration. Đọc SQL trước khi áp dụng. Khi deploy kèm bản build, giữ thư mục `drizzle/` cạnh `dist/` để chạy migration.
+
+Để kiểm thử repository và API với PostgreSQL, đặt `TEST_DATABASE_URL` trỏ tới PostgreSQL test có schema rồi chạy `npm run test:db`. Các thao tác kiểm thử được rollback.
+
+Migration `0001_remove_legacy_tables` bỏ bảng `refresh_tokens` sau baseline. Cột `users.password` vẫn có trong schema để khôi phục entity và không được trả qua HTTP.
 
 ### 6. Chạy dự án
 
 ```bash
-# Development mode
-npm run nest:dev
+# Biên dịch TypeScript thành JavaScript ESM
+npm run build
 
-# Production mode
-npm run nest:prod
+# Chạy cùng bản build bằng Node.js hoặc Bun
+npm start
+npm run start:bun
 
-# Debug mode
-npm run nest:debug
+# Development. Chạy hai lệnh ở hai terminal riêng.
+npm run build:watch
+npm run dev
+
+# Debug với Node.js. Chạy cùng build:watch.
+npm run debug
 ```
+
+Cấu hình TypeScript 7.0.2 đặt tại `tsconfig.json`, có chú thích và liên kết chính thức theo từng tùy chọn. Build dùng `tsc` để sinh JavaScript ESM. Node.js và Bun chạy cùng tệp `dist/main.js` với driver PostgreSQL `pg`.
+
+[TypeScript TSConfig Reference](https://www.typescriptlang.org/tsconfig/) · [Bun Node.js compatibility](https://bun.sh/docs/runtime/nodejs-compat)
 
 ### 7. Chạy tests
 
 ```bash
-# Unit tests
+# Build và chạy kiểm thử HTTP trên Node.js
 npm run test
 
-# Tests in watch mode
+# Kiểm thử cùng bản build trên Bun
+bun test src/presentation/express/test/app.test.mjs
+
+# Chạy cùng build:watch để rebuild khi sửa TypeScript
 npm run test:watch
 ```
 
 ## 📚 API Documentation
 
-Sau khi chạy dự án, truy cập Swagger documentation tại:
+Đặt `APP_API_DOCUMENT=true` để bật Swagger UI ở `/api-doc/` và OpenAPI JSON ở `/api-doc/openapi.json`. Đặt `APP_CORS_ORIGINS` thành danh sách origin phân cách bằng dấu phẩy nếu frontend chạy khác origin.
 
 ```
 http://localhost:3000/api-doc
@@ -158,16 +146,9 @@ http://localhost:3000/api-doc
 
 ## 🎯 Các tính năng chính
 
-### ✅ Authentication
-
-- User registration
-- User login
-- JWT token generation
-- Password hashing
-
 ### ✅ User Management
 
-- User profile management
+- `GET /api/v1/users/:id` trả ID và tên hiển thị của User mẫu
 - Email validation
 - Phone number validation
 
@@ -182,69 +163,21 @@ http://localhost:3000/api-doc
 
 ```bash
 # Development
-npm run nest:dev           # Chạy development server với watch mode
-npm run nest:debug         # Chạy với debug mode
+npm run dev           # Chạy development server với watch mode
+npm run debug         # Chạy với debug mode
 
 # Production
-npm run nest:build         # Build production
-npm run nest:prod          # Chạy production server
+npm run build         # Build production
+npm start          # Chạy production server
 
 # Testing
 npm run test               # Chạy unit tests
 npm run test:watch         # Chạy tests trong watch mode
 
 # Code Quality
-npm run lint               # Chạy ESLint và fix errors
+npm run lint               # Kiểm tra lint với Biome
 npm run format             # Format code với Prettier
 ```
-
-## 🔧 Development
-
-### Thêm tính năng mới
-
-1. **Tạo Domain Entity**:
-
-   ```bash
-   # Tạo entity trong domain layer
-   touch src/domain/your-context/entities/your-entity.ts
-   ```
-
-2. **Tạo Use Case**:
-
-   ```bash
-   # Tạo use case trong application layer
-   touch src/application/your-context/use-case/your-usecase.ts
-   ```
-
-3. **Tạo Controller**:
-   ```bash
-   # Tạo controller trong presentation layer
-   touch src/presentation/nestjs/src/your-context/your.controller.ts
-   ```
-
-### Code Style
-
-Dự án sử dụng:
-
-- **ESLint** cho code linting với TypeScript rules
-- **Prettier** cho code formatting
-- **Jest** cho unit testing
-- **TypeScript** cho type safety
-
-## 🎯 Design Patterns được sử dụng
-
-> 📖 **Chi tiết patterns**: Xem [ARCHITECTURE.md](./ARCHITECTURE.md#-nguyên-lý-thiết-kế) để hiểu rõ hơn về SOLID principles và Design Patterns
-
-- **Entity Pattern**: Rich domain objects với business logic
-- **Value Object Pattern**: Immutable objects với validation
-- **Repository Pattern**: Abstract data access
-- **Use Case Pattern**: Business operations
-- **Port Pattern**: Interface contracts
-- **Adapter Pattern**: External service wrappers
-- **Factory Pattern**: Object creation
-- **Domain Events**: Event-driven architecture
-- **Specification Pattern**: Business rules
-- **Domain Services**: Complex business logic
 
 ## 🤝 Contributing
 

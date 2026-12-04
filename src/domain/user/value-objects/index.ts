@@ -1,2 +1,2 @@
-export * from './email.vo';
-export * from './phone-number.vo';
+export * from './email.vo.js';
+export * from './phone-number.vo.js';

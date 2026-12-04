@@ -1,10 +1,11 @@
-import { User } from "@/domain/user/entities";
-import { IUserRepository } from "@/domain/user/repositories";
+import type { IUserRepository } from "../../../domain/user/repositories/user.repository.js";
+import type { UserOutput } from "../dtos/user.output.js";
 
 export class GetUserByIdUseCase {
-  constructor(private readonly userRepo: IUserRepository) {}
+  constructor(private readonly users: IUserRepository) {}
 
-  async execute(id: string): Promise<User | null> {
-    return this.userRepo.findById(id);
+  async execute(id: string): Promise<UserOutput | null> {
+    const user = await this.users.findById(id);
+    return user ? { id: user.id, fullName: user.fullName } : null;
   }
 }

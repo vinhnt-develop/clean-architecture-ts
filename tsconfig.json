@@ -1,73 +1,73 @@
+// Cấu hình TypeScript dùng chung cho Node.js và Bun.
+// tsc sinh JavaScript ESM trong dist. Hai runtime chạy cùng bản build.
+// Tài liệu chính thức: https://www.typescriptlang.org/tsconfig/
+// Cách chọn cấu hình module:
+// https://www.typescriptlang.org/docs/handbook/modules/guides/choosing-compiler-options.html
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
+  "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
-    // File Layout
+    // NodeNext đọc "type": "module" trong package.json và dùng quy tắc module của Node.
+    // moduleResolution mặc định theo NodeNext. Import nội bộ trỏ đến đuôi .js sau build.
+    // https://www.typescriptlang.org/tsconfig/module.html
+    // https://www.typescriptlang.org/tsconfig/moduleResolution.html
+    "module": "NodeNext",
+
+    // Mức JavaScript cố định cao nhất của TypeScript 7.0.2.
+    // lib mô tả API JavaScript và types nạp kiểu Node dùng chung cho hai runtime.
+    // Các khai báo kiểu không bổ sung API khi chạy.
+    // https://www.typescriptlang.org/tsconfig/target.html
+    // https://www.typescriptlang.org/tsconfig/lib.html
+    // https://www.typescriptlang.org/tsconfig/types.html
+    "target": "ES2025",
+    "lib": ["ES2025"],
+    "types": ["node"],
+
+    // Giữ layout src → dist. Source map giúp đọc stack trace theo tệp TypeScript.
+    // https://www.typescriptlang.org/tsconfig/rootDir.html
+    // https://www.typescriptlang.org/tsconfig/outDir.html
+    // https://www.typescriptlang.org/tsconfig/sourceMap.html
     "rootDir": "./src",
     "outDir": "./dist",
-    "baseUrl": "./",
-    "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@shared-kernel/*": [
-        "./src/shared-kernel/*"
-      ],
-      "@domain/*": [
-        "./src/domain/*"
-      ],
-      "@application/*": [
-        "./src/application/*"
-      ],
-      "@infrastructure/*": [
-        "./src/infrastructure/*"
-      ],
-      "@presentation/*": [
-        "./src/presentation/*"
-      ]
-    },
-    // Environment Settings
-    // See also https://aka.ms/tsconfig/module
-    "module": "commonjs", // nodenext
-    "target": "ES2021", // esnext
-    "types": [],
-    // For nodejs:
-    // "lib": ["esnext"],
-    // "types": ["node"],
-    // and npm install -D @types/node
-    // Other Outputs
     "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-    // Stricter Typechecking Options
+
+    // Kiểm tra null, kiểu ngầm định, truy cập theo index và import chỉ có side effect.
+    // https://www.typescriptlang.org/tsconfig/strict.html
+    // https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html
+    // https://www.typescriptlang.org/tsconfig/noUncheckedSideEffectImports.html
+    "strict": true,
     "noUncheckedIndexedAccess": true,
-    // "exactOptionalPropertyTypes": true,
-    // Style Options
-    // "noImplicitReturns": true,
-    // "noImplicitOverride": true,
-    // "noUnusedLocals": true,
-    // "noUnusedParameters": true,
-    // "noFallthroughCasesInSwitch": true,
-    // "noPropertyAccessFromIndexSignature": true,
-    // Recommended Options
-    "strict": false,
-    "esModuleInterop": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "resolveJsonModule": true,
-    "forceConsistentCasingInFileNames": true,
-    "jsx": "react-jsx",
-    "verbatimModuleSyntax": false, // true
-    "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true
+
+    // Dùng import type cho kiểu thuần. Giữ value import khi runtime cần giá trị.
+    // https://www.typescriptlang.org/tsconfig/verbatimModuleSyntax.html
+    "verbatimModuleSyntax": true,
+
+    // Kiểm tra source ứng dụng, bỏ kiểm tra nội bộ của declaration files.
+    // Chỉ cập nhật JavaScript đầu ra khi biên dịch thành công.
+    // https://www.typescriptlang.org/tsconfig/skipLibCheck.html
+    // https://www.typescriptlang.org/tsconfig/noEmitOnError.html
+    "skipLibCheck": true,
+    "noEmitOnError": true
+
+    // Nháp cho các đợt tiếp theo. Thêm dấu phẩy vào dòng trên khi bật.
+    // "exactOptionalPropertyTypes": true, // https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html
+    // "noImplicitReturns": true, // https://www.typescriptlang.org/tsconfig/noImplicitReturns.html
+    // "noImplicitOverride": true, // https://www.typescriptlang.org/tsconfig/noImplicitOverride.html
+    // "noUnusedLocals": true, // https://www.typescriptlang.org/tsconfig/noUnusedLocals.html
+    // "noUnusedParameters": true, // https://www.typescriptlang.org/tsconfig/noUnusedParameters.html
+    // "noFallthroughCasesInSwitch": true, // https://www.typescriptlang.org/tsconfig/noFallthroughCasesInSwitch.html
+    // "noPropertyAccessFromIndexSignature": true, // https://www.typescriptlang.org/tsconfig/noPropertyAccessFromIndexSignature.html
+
+    // Chỉ bật khi xuất kiểu cho package dùng chung.
+    // "declaration": true, // https://www.typescriptlang.org/tsconfig/declaration.html
+    // "declarationMap": true, // https://www.typescriptlang.org/tsconfig/declarationMap.html
+
+    // Alias cũ, chỉ cân nhắc lại khi runtime cũng có cơ chế phân giải tương ứng.
+    // "paths": { "@/*": ["./src/*"] } // https://www.typescriptlang.org/tsconfig/paths.html
   },
-  "include": [
-    "src"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "env"
-  ]
+
+  // Phạm vi build ứng dụng. Tests có entry point riêng.
+  // https://www.typescriptlang.org/tsconfig/#include
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "src/**/test/**", "src/**/*.spec.ts"]
 }

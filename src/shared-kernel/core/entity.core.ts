@@ -9,8 +9,8 @@ export abstract class BaseEntity {
 
   constructor(id: string, createdAt?: Date, createdBy?: string | null) {
     this._id = id;
-    this._createdAt = createdAt || new Date();
-    this._updatedAt = this._createdAt;
+    this._createdAt = createdAt ? new Date(createdAt) : new Date();
+    this._updatedAt = new Date(this._createdAt);
     this._deletedAt = null;
     this._createdBy = createdBy || null;
     this._updatedBy = null;
@@ -23,15 +23,15 @@ export abstract class BaseEntity {
   }
 
   get createdAt(): Date {
-    return this._createdAt;
+    return new Date(this._createdAt);
   }
 
   get updatedAt(): Date {
-    return this._updatedAt;
+    return new Date(this._updatedAt);
   }
 
   get deletedAt(): Date | null {
-    return this._deletedAt;
+    return this._deletedAt ? new Date(this._deletedAt) : null;
   }
 
   get createdBy(): string | null {
@@ -82,9 +82,9 @@ export abstract class BaseEntity {
   } {
     return {
       id: this._id,
-      createdAt: this._createdAt,
-      updatedAt: this._updatedAt,
-      deletedAt: this._deletedAt,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt,
+      deletedAt: this.deletedAt,
       createdBy: this._createdBy,
       updatedBy: this._updatedBy,
       deletedBy: this._deletedBy,

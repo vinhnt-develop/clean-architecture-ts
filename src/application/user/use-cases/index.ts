@@ -1,2 +1,1 @@
-export * from './get-user-by-email.usecase';
-export * from './get-user-by-id.usecase';
+export { GetUserByIdUseCase } from "./get-user-by-id.usecase.js";

@@ -1,21 +1,24 @@
-import { ERROR_CODES, REGEX_PATTERNS } from "@/shared-kernel/constants";
-import { BaseException } from "@/shared-kernel/exceptions";
-import { ErrorCode } from "@/shared-kernel/enums/exception.enum";
+import { USER_FIELD_LIMITS } from "../constants/user-fields.constant.js";
+import { BaseException } from "../../../shared-kernel/exceptions/base.exception.js";
+import { ErrorCode } from "../../../shared-kernel/enums/exception.enum.js";
 
 export class PhoneNumber {
   constructor(private readonly value: string) {
     if (!this.isValid(value)) {
       throw new BaseException({
         code: ErrorCode.INVALID_FORMAT,
-        message: `Số điện thoại ${value} không hợp lệ.`,
-        httpStatus: ERROR_CODES[ErrorCode.INVALID_FORMAT].httpStatus,
+        message: "Số điện thoại không hợp lệ.",
       });
     }
   }
 
   private isValid(phone: string): boolean {
-    const phoneRegex = REGEX_PATTERNS.PHONE;
-    return phoneRegex.test(phone) && phone.length >= 10 && phone.length <= 15;
+    const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+    return (
+      phoneRegex.test(phone) &&
+      phone.length >= USER_FIELD_LIMITS.phone.min &&
+      phone.length <= USER_FIELD_LIMITS.phone.max
+    );
   }
 
   getValue(): string {

@@ -1,21 +1,22 @@
-import { ERROR_CODES, REGEX_PATTERNS } from "@/shared-kernel/constants";
-import { BaseException } from "@/shared-kernel/exceptions";
-import { ErrorCode } from "@/shared-kernel/enums/exception.enum";
+import { USER_FIELD_LIMITS } from "../constants/user-fields.constant.js";
+import { BaseException } from "../../../shared-kernel/exceptions/base.exception.js";
+import { ErrorCode } from "../../../shared-kernel/enums/exception.enum.js";
 
 export class Email {
   constructor(private readonly value: string) {
     if (!this.isValid(value)) {
       throw new BaseException({
         code: ErrorCode.INVALID_FORMAT,
-        message: `Email ${value} không hợp lệ.`,
-        httpStatus: ERROR_CODES[ErrorCode.INVALID_FORMAT].httpStatus,
+        message: "Email không hợp lệ.",
       });
     }
   }
 
   private isValid(email: string): boolean {
-    const emailRegex = REGEX_PATTERNS.EMAIL;
-    return emailRegex.test(email) && email.length <= 254;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return (
+      emailRegex.test(email) && email.length <= USER_FIELD_LIMITS.email.max
+    );
   }
 
   getValue(): string {

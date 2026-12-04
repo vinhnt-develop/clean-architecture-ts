@@ -1,29 +1,24 @@
-import { CachePort } from "@/application/ports/cache";
-import { ConfigPort } from "@/application/ports/config";
-import { EnvConfigService } from "@/infrastructure/config/joi";
-import Redis from "ioredis";
+import type { CachePort } from "../../../application/ports/outbound/cache/index.js";
+import type { Redis } from "ioredis";
 
 export class RedisCacheService implements CachePort {
-  private client: Redis;
-  private config: ConfigPort;
-
-  constructor(config: ConfigPort = new EnvConfigService()) {
-    this.config = config;
-    this.client = new Redis({
-      host: this.config.get<string>("REDIS_HOST"),
-      port: this.config.get<number>("REDIS_PORT"),
-      username: this.config.get<string>("REDIS_USERNAME"),
-      password: this.config.get<string>("REDIS_PASSWORD"),
-    });
-  }
+  constructor(private readonly client: Pick<Redis, "get" | "set" | "del">) {}
 
   async get<T>(key: string): Promise<T | null> {
     const value = await this.client.get(key);
-    return value ? JSON.parse(value) : null;
+    return value === null ? null : JSON.parse(value);
   }
 
   async set<T>(key: string, value: T, ttl?: number): Promise<void> {
-    await this.client.set(key, JSON.stringify(value), "EX", ttl ?? 3600);
+    const seconds = ttl ?? 3600;
+    if (!Number.isSafeInteger(seconds) || seconds <= 0) {
+      throw new RangeError("Cache TTL must be a positive integer in seconds");
+    }
+    const payload = JSON.stringify(value);
+    if (payload === undefined) {
+      throw new TypeError("Cache value must be JSON-serializable");
+    }
+    await this.client.set(key, payload, "EX", seconds);
   }
 
   async del(key: string): Promise<void> {
