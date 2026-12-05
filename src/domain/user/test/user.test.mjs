@@ -10,9 +10,12 @@ test("user value objects enforce field limits without HTTP concerns", () => {
   const err = (error) =>
     error.code === "INVALID_FORMAT" && !("httpStatus" in error);
   assert.throws(() => new Email("a".repeat(95) + "@example.com"), err);
-  assert.throws(() => new PhoneNumber("+123"), err);
+  assert.throws(() => PhoneNumber.create("+123"), err);
+  assert.throws(() => PhoneNumber.create("84775922008"), err);
+  assert.throws(() => PhoneNumber.create("0775922008"), err);
+  assert.equal(PhoneNumber.rehydrate("84775922008").getValue(), "84775922008");
   const email = new Email("user@example.com");
-  const phone = new PhoneNumber("+84775922008");
+  const phone = PhoneNumber.create("+84775922008");
   const user = User.create(
     "user",
     email,
@@ -21,13 +24,17 @@ test("user value objects enforce field limits without HTTP concerns", () => {
     "  Example User  ",
   );
   assert.equal(user.fullName, "Example User");
+  assert.equal(user.passwordHash, "test-hash");
+  user.changePasswordHash("updated-hash");
+  assert.equal(user.passwordHash, "updated-hash");
+  assert.equal(JSON.stringify(user).includes("updated-hash"), false);
   assert.throws(() => user.updateProfile("  "), err);
   assert.equal(user.fullName, "Example User");
 });
 
 test("user owns its audit timestamps on creation and rehydration", () => {
   const email = new Email("user@example.com");
-  const phone = new PhoneNumber("+84775922008");
+  const phone = PhoneNumber.create("+84775922008");
   const createdAt = new Date("2026-01-01T00:00:00Z");
   const user = User.create("user", email, phone, "test-hash", "Example User", createdAt);
   const createdTime = createdAt.getTime();

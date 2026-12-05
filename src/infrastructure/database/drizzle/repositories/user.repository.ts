@@ -69,7 +69,7 @@ function userValues(user: User) {
     ...user.getAuditInfo(),
     email: user.email,
     phone: user.phone,
-    password: user.password,
+    password: user.passwordHash,
     fullName: user.fullName,
   };
 }

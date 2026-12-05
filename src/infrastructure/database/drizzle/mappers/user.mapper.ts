@@ -10,7 +10,7 @@ export function toUser(row: typeof users.$inferSelect): User {
   try {
     return User.rehydrate(
       new Email(row.email),
-      new PhoneNumber(row.phone),
+      PhoneNumber.rehydrate(row.phone),
       row.password,
       row.fullName,
       row,

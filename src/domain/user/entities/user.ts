@@ -2,19 +2,19 @@ import { USER_FIELD_LIMITS } from "../constants/user-fields.constant.js";
 import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
 import { BaseException } from "@/shared-kernel/exceptions/base.exception.js";
 import { BaseEntity } from "@/shared-kernel/core/entity.core.js";
-import { Email, PhoneNumber } from "../value-objects/index.js";
+import type { Email, PhoneNumber } from "../value-objects/index.js";
 
 export class User extends BaseEntity {
   private _email: Email;
   private _phone: PhoneNumber;
-  private _password: string;
+  #passwordHash: string;
   private _fullName: string;
 
   private constructor(
     id: string,
     email: Email,
     phone: PhoneNumber,
-    password: string,
+    passwordHash: string,
     fullName: string,
     createdAt?: Date,
     createdBy?: string | null,
@@ -22,7 +22,7 @@ export class User extends BaseEntity {
     super(id, createdAt, createdBy);
     this._email = email;
     this._phone = phone;
-    this._password = password;
+    this.#passwordHash = passwordHash;
     this._fullName = fullName;
   }
 
@@ -49,7 +49,7 @@ export class User extends BaseEntity {
   static rehydrate(
     email: Email,
     phone: PhoneNumber,
-    password: string,
+    passwordHash: string,
     fullName: string,
     audit: Omit<ReturnType<BaseEntity["getAuditInfo"]>, "updatedAt"> & {
       updatedAt: Date | null;
@@ -59,7 +59,7 @@ export class User extends BaseEntity {
       audit.id,
       email,
       phone,
-      password,
+      passwordHash,
       User.validateFullName(fullName),
       audit.createdAt,
       audit.createdBy,
@@ -96,8 +96,8 @@ export class User extends BaseEntity {
     return this._fullName;
   }
 
-  get password(): string {
-    return this._password;
+  get passwordHash(): string {
+    return this.#passwordHash;
   }
 
   // Business methods
@@ -116,8 +116,8 @@ export class User extends BaseEntity {
     this.markAsUpdated(updatedBy);
   }
 
-  changePassword(newPassword: string, updatedBy?: string): void {
-    this._password = newPassword;
+  changePasswordHash(newPasswordHash: string, updatedBy?: string): void {
+    this.#passwordHash = newPasswordHash;
     this.markAsUpdated(updatedBy);
   }
 

@@ -3,22 +3,25 @@ import { BaseException } from "@/shared-kernel/exceptions/base.exception.js";
 import { ErrorCode } from "@/shared-kernel/enums/exception.enum.js";
 
 export class PhoneNumber {
-  constructor(private readonly value: string) {
-    if (!this.isValid(value)) {
+  private constructor(private readonly value: string) {}
+
+  static create(value: string): PhoneNumber {
+    return PhoneNumber.parse(value, /^\+[1-9]\d{1,14}$/);
+  }
+
+  static rehydrate(value: string): PhoneNumber {
+    return PhoneNumber.parse(value, /^\+?[1-9]\d{1,14}$/);
+  }
+
+  private static parse(value: string, format: RegExp): PhoneNumber {
+    const { min, max } = USER_FIELD_LIMITS.phone;
+    if (!format.test(value) || value.length < min || value.length > max) {
       throw new BaseException({
         code: ErrorCode.INVALID_FORMAT,
         message: "Số điện thoại không hợp lệ.",
       });
     }
-  }
-
-  private isValid(phone: string): boolean {
-    const phoneRegex = /^\+?[1-9]\d{1,14}$/;
-    return (
-      phoneRegex.test(phone) &&
-      phone.length >= USER_FIELD_LIMITS.phone.min &&
-      phone.length <= USER_FIELD_LIMITS.phone.max
-    );
+    return new PhoneNumber(value);
   }
 
   getValue(): string {

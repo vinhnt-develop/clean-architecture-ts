@@ -226,7 +226,7 @@ domain/auth/
 
 ## Application
 
-Use case điều phối, DTO đi qua biên, services chia sẻ quy trình, event handlers phản ứng với sự kiện. Ports thuộc phía tiêu thụ. Mappers và validators chỉ xuất hiện khi cần logic riêng ở application.
+Use case điều phối, DTO đi qua biên, services chia sẻ quy trình, event handlers phản ứng với sự kiện. Trong template, các port của Application được nhóm theo năng lực dưới `application/ports/`. Use case nhận hợp đồng cần dùng qua constructor. Repository contract của aggregate thuộc Domain. Mappers và validators chỉ xuất hiện khi cần logic riêng ở Application.
 
 ```text
 application/
@@ -238,7 +238,6 @@ application/
 │   ├── event-handlers/
 │   ├── mappers/
 │   ├── validators/
-│   ├── ports/
 │   ├── errors/
 │   ├── types/
 │   └── index.ts
@@ -250,7 +249,6 @@ application/
 │   ├── event-handlers/
 │   ├── mappers/
 │   ├── validators/
-│   ├── ports/
 │   ├── errors/
 │   ├── types/
 │   └── index.ts
@@ -292,9 +290,6 @@ application/auth/
 │   ├── user-registered.handler.ts
 │   └── credential-changed.handler.ts
 │
-├── ports/
-│   └── oauth-provider.port.ts
-│
 ├── errors/
 │   ├── invalid-credentials.error.ts
 │   ├── unauthorized-operation.error.ts
@@ -320,9 +315,6 @@ application/user/
 │   ├── user.output.ts
 │   ├── list-users.input.ts
 │   └── update-profile.input.ts
-│
-├── ports/
-│   └── user-query.port.ts
 │
 ├── mappers/
 │   └── user-output.mapper.ts
@@ -359,7 +351,8 @@ application/ports/
     │   └── random-generator.port.ts
     │
     ├── identity/
-    │   └── id-generator.port.ts
+    │   ├── id-generator.port.ts
+    │   └── oauth-provider.port.ts
     │
     ├── transaction/
     │   └── unit-of-work.port.ts

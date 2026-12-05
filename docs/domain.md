@@ -16,6 +16,12 @@ Quy tắc nghiệp vụ thuộc về domain. Quy tắc định dạng request/re
 
 Thuật ngữ *Shared Kernel* trong DDD chiến lược còn chỉ phần mô hình được các context đồng quản lý. Thư mục cùng tên trong template hiện chứa kiểu nền và mã lỗi dùng chung ở cấp mã nguồn.
 
+### Số điện thoại và thông tin xác thực
+
+`PhoneNumber.create` nhận chuỗi số quốc tế có dấu `+` và giữ giới hạn độ dài hiện tại của dự án. Đây là kiểm tra hình dạng. Nếu API sau này nhận số nội địa, adapter cần ngữ cảnh quốc gia và cơ chế chuẩn hóa trước khi tạo value object. `PhoneNumber.rehydrate` giữ biểu diễn lịch sử để đọc các row cũ. Trước khi chuẩn hóa dữ liệu đã lưu, rà các số có thể trở thành trùng nhau sau chuyển đổi.
+
+Domain dùng tên `passwordHash` và giữ hash trong trường private. Drizzle ánh xạ thuộc tính đó vào cột SQL `password` hiện có. API User chỉ xuất ID và tên.
+
 [Xem quy tắc phụ thuộc](architecture.md) · [Xem mapper và repository](persistence.md)
 
 

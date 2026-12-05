@@ -31,6 +31,22 @@ export class PinoLoggerService implements LoggerPort {
         );
   }
 
+  log(message: unknown, ...optionalParams: unknown[]): void {
+    if (typeof message === "string") {
+      this.logger.info({ optionalParams }, message);
+      return;
+    }
+    this.logger.info({ message, optionalParams });
+  }
+
+  warn(message: string): void {
+    this.logger.warn(message);
+  }
+
+  debug(message: string): void {
+    this.logger.debug(message);
+  }
+
   info(message: string) {
     this.logger.info(message);
   }

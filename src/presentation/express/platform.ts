@@ -16,7 +16,7 @@ export interface HttpPlatformOptions {
 export class HttpPlatform {
   constructor(
     private readonly options: HttpPlatformOptions,
-    private readonly logger: LoggerPort,
+    private readonly logger: Pick<LoggerPort, "info" | "error">,
   ) {}
 
   configure(app: Express): void {

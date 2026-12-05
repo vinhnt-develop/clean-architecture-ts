@@ -30,7 +30,7 @@ async function verifyRepositories() {
   const id = randomUUID();
   const suffix = String(BigInt(`0x${id.slice(0, 8)}`)).padStart(10, "0");
   const email = new Email(`drizzle-${id}@example.com`);
-  const phone = new PhoneNumber(`+84${suffix}`);
+  const phone = PhoneNumber.create(`+84${suffix}`);
   const createdAt = new Date("2025-01-01T00:00:00.000Z");
   const creator = randomUUID();
   const editor = randomUUID();
@@ -77,7 +77,7 @@ async function verifyRepositories() {
         assert.equal(stored.fullName, "Updated User");
         assert.deepEqual(stored.getAuditInfo(), user.getAuditInfo());
 
-        const differentPhone = new PhoneNumber(`+85${suffix}`);
+        const differentPhone = PhoneNumber.create(`+85${suffix}`);
         await assert.rejects(
           tx.transaction(async (nested) => {
             const duplicate = User.create(
